@@ -1,0 +1,21 @@
+# Laravel 13 with PostgreSQL on Figala: FrankenPHP, Vite, a generated app key and migrations before every deployment.
+"$schema" = "https://figala.dev/schema/figala.json"
+
+[services.web]
+primary = true
+# A new database may still restart in its first minutes: the migration retries twice.
+predeploy = "php artisan migrate --force || { sleep 20; php artisan migrate --force; } || { sleep 40; php artisan migrate --force; }"
+health = "/up"
+
+[services.web.env]
+APP_ENV = "production"
+APP_DEBUG = "false"
+APP_SECRET = { generate = "secret" }
+APP_URL = "${{web.PUBLIC_URL}}"
+LOG_CHANNEL = "stderr"
+DB_CONNECTION = "pgsql"
+DB_URL = "${{db.DATABASE_URL}}"
+RAILPACK_SKIP_MIGRATIONS = "true"
+
+[databases.db]
+engine = "postgres"
